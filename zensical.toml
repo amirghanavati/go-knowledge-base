@@ -5,6 +5,7 @@ site_author = "Amirreza Ghanavati"
 site_description = "Go lessons in English and Persian."
 use_directory_urls = true
 not_in_nav = """
+/en/index.md
 /en/introduction.md
 /en/toward-larger-projects.md
 /en/project-1.md
@@ -28,10 +29,9 @@ repo_url = "https://github.com/amirghanavati/go-knowledge-base"
 # edit_uri = "edit/main/docs/"
 
 nav = [
-  "index.md",
   { "Go" = [
     { "English" = [
-      "en/index.md",
+      "index.md",
       { "Start with Go" = [
         "en/getting-to-know-go.md",
         "en/data-structures-and-functions.md",
@@ -71,9 +71,6 @@ nav = [
 
 extra_css = ["stylesheets/knowledge-base.css?v=19"]
 # extra_javascript = ["javascripts/extra.js"]
-
-[project.extra]
-documentation_entry_page = "en/"
 
 [project.extra.documentation_status_labels]
 todo = "TODO"

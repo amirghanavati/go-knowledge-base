@@ -2,9 +2,9 @@
 
 Go lessons in English and Persian.
 
-[English documentation](https://amirghanavati.github.io/go-knowledge-base/en/) · [مستندات فارسی](https://amirghanavati.github.io/go-knowledge-base/fa/) · [Central website](https://amirghanavati.github.io/)
+[English documentation](https://amirghanavati.github.io/go-knowledge-base/) · [مستندات فارسی](https://amirghanavati.github.io/go-knowledge-base/fa/) · [Central website](https://amirghanavati.github.io/)
 
-Start with [English](docs/en/index.md) or [فارسی](docs/fa/index.md).
+Start with [English](docs/index.md) or [فارسی](docs/fa/index.md).
 
 Add topics to the English and Persian navigation in `zensical.toml`. Writing status and learning progress use the topic path without the language prefix or Markdown extension.
 
