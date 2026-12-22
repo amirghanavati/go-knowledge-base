@@ -260,13 +260,13 @@ html[lang="fa"] .md-typeset :is(h1, h2, h3) {
 .kb-status--in_progress { --kb-status-color: #bf8524; }
 .kb-status--done { --kb-status-color: #258f71; }
 
-.md-typeset :is(.kb-catalog, .kb-exercises ul) {
+.md-typeset .kb-catalog {
   margin-inline: 0;
   padding: 0;
   list-style: none;
 }
 
-.md-typeset :is(.kb-catalog, .kb-exercises ul) > li {
+.md-typeset .kb-catalog > li {
   margin-inline: 0;
 }
 
@@ -326,32 +326,6 @@ html[lang="fa"] .md-typeset :is(h1, h2, h3) {
 .kb-pagination span {
   color: var(--kb-muted);
   font-size: 0.68rem;
-}
-
-.kb-exercises ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  gap: 0.6rem;
-}
-
-.md-typeset .kb-exercises li {
-  margin: 0;
-  padding: 0.6rem 0.8rem;
-  background: var(--kb-paper);
-  border: 1px solid var(--kb-border);
-  border-radius: 0.4rem;
-}
-
-.md-typeset .kb-exercises li > p {
-  margin: 0;
-}
-
-.kb-project-links ul {
-  padding-inline-start: 0.15rem;
-}
-
-.kb-project-links li::marker {
-  color: var(--kb-link);
 }
 
 body:has(.kb-home) {

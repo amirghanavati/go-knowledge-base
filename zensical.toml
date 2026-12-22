@@ -2,11 +2,9 @@
 site_url = "https://amirghanavati.github.io/go-knowledge-base/"
 site_name = "Go Knowledge Base"
 site_author = "Amirreza Ghanavati"
-site_description = "Go lessons and worked exercises in English and Persian."
+site_description = "Go lessons in English and Persian."
 use_directory_urls = true
 not_in_nav = """
-/en/course-exercises.md
-/fa/course-exercises.md
 /en/introduction.md
 /en/toward-larger-projects.md
 /en/project-1.md
@@ -69,62 +67,6 @@ nav = [
       ] },
     ] },
   ] },
-  { "Go Projects" = [
-    { "English" = [
-      "en/go-projects/index.md",
-      { "Types and collections" = [
-        "en/go-projects/struct-pointer-notes.md",
-        "en/go-projects/structs-and-slices.md",
-        "en/go-projects/maps-and-methods.md",
-      ] },
-      { "Concurrency" = [
-        "en/go-projects/concurrent-batches.md",
-        "en/go-projects/atomic-counters.md",
-        "en/go-projects/inventory-mutex.md",
-        "en/go-projects/select-timeout.md",
-        "en/go-projects/channel-mutex.md",
-      ] },
-      { "Error handling" = [
-        "en/go-projects/withdrawal-errors.md",
-        "en/go-projects/safe-executor.md",
-      ] },
-      { "Pointers and slices" = [
-        "en/go-projects/add-element.md",
-        "en/go-projects/find-min.md",
-        "en/go-projects/reverse-slice.md",
-        "en/go-projects/swap-elements.md",
-        "en/go-projects/remove-duplicates.md",
-        "en/go-projects/trim-capacity.md",
-      ] },
-    ] },
-    { "فارسی" = [
-      "fa/go-projects/index.md",
-      { "نوع‌ها و مجموعه‌ها" = [
-        "fa/go-projects/struct-pointer-notes.md",
-        "fa/go-projects/structs-and-slices.md",
-        "fa/go-projects/maps-and-methods.md",
-      ] },
-      { "هم‌روندی" = [
-        "fa/go-projects/concurrent-batches.md",
-        "fa/go-projects/atomic-counters.md",
-        "fa/go-projects/inventory-mutex.md",
-        "fa/go-projects/select-timeout.md",
-        "fa/go-projects/channel-mutex.md",
-      ] },
-      { "مدیریت خطا" = [
-        "fa/go-projects/withdrawal-errors.md",
-        "fa/go-projects/safe-executor.md",
-      ] },
-      { "پوینترها و اسلایس‌ها" = [
-        "fa/go-projects/add-element.md",
-        "fa/go-projects/find-min.md",
-        "fa/go-projects/reverse-slice.md",
-        "fa/go-projects/swap-elements.md",
-        "fa/go-projects/remove-duplicates.md",
-        "fa/go-projects/trim-capacity.md",
-      ] },
-    ] },
-  ] },
 ]
 
 extra_css = ["stylesheets/knowledge-base.css?v=19"]
@@ -146,24 +88,6 @@ pointers-and-structs = "done"
 concurrency = "done"
 errors = "done"
 testing = "done"
-course-exercises = "todo"
-go-projects = "done"
-"go-projects/struct-pointer-notes" = "done"
-"go-projects/structs-and-slices" = "done"
-"go-projects/maps-and-methods" = "done"
-"go-projects/concurrent-batches" = "done"
-"go-projects/atomic-counters" = "done"
-"go-projects/inventory-mutex" = "done"
-"go-projects/select-timeout" = "done"
-"go-projects/withdrawal-errors" = "done"
-"go-projects/safe-executor" = "done"
-"go-projects/channel-mutex" = "done"
-"go-projects/add-element" = "done"
-"go-projects/find-min" = "done"
-"go-projects/reverse-slice" = "done"
-"go-projects/swap-elements" = "done"
-"go-projects/remove-duplicates" = "done"
-"go-projects/trim-capacity" = "done"
 toward-larger-projects = "todo"
 project-1 = "todo"
 databases-and-gorm = "todo"
@@ -268,7 +192,6 @@ pymdownx.keys = {}
 pymdownx.magiclink = {}
 pymdownx.mark = {}
 pymdownx.smartsymbols = {}
-pymdownx.snippets = { base_path = ["includes"], check_paths = true }
 pymdownx.superfences.custom_fences = [
   { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
 ]

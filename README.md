@@ -1,8 +1,8 @@
 # Go Knowledge Base
 
-Go lessons and worked exercises in English and Persian.
+Go lessons in English and Persian.
 
-[English documentation](https://amirghanavati.github.io/go-knowledge-base/en/) · [مستندات فارسی](https://amirghanavati.github.io/go-knowledge-base/fa/) · [Go exercises](https://amirghanavati.github.io/go-knowledge-base/en/go-projects/) · [Central website](https://amirghanavati.github.io/)
+[English documentation](https://amirghanavati.github.io/go-knowledge-base/en/) · [مستندات فارسی](https://amirghanavati.github.io/go-knowledge-base/fa/) · [Central website](https://amirghanavati.github.io/)
 
 Start with [English](docs/en/index.md) or [فارسی](docs/fa/index.md).
 
