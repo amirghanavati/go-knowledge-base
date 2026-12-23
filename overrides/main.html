@@ -1,15 +1,15 @@
-{% extends "documentation-redirect.html" if page and page.url == "en/" else "base.html" %}
+{% extends "base.html" %}
 
 {% set path = page.url | d("") %}
 {% set is_persian = path[:3] == "fa/" %}
 {% set locale = "fa" if is_persian else "en" %}
-{% set article_prefix = locale ~ "/" %}
+{% set article_prefix = "fa/" if is_persian else "" %}
 {% set section_home = "fa/" if is_persian else "" %}
 {% set section_home_url = (section_home | url) if is_persian else config.site_url %}
 {% set is_section_home = page and path == section_home %}
-{% set is_article = page and path[:article_prefix | length] == article_prefix and not is_section_home %}
-{% set topic_path = path[3:] if is_article else "" %}
-{% set english_url = (("en/" ~ topic_path) | url) if is_article else config.site_url %}
+{% set is_article = page and path and not is_section_home %}
+{% set topic_path = path if not is_persian else path[3:] %}
+{% set english_url = (topic_path | url) if is_article else config.site_url %}
 {% set persian_url = ("fa/" ~ topic_path) | url %}
 {% set section_title = "Go" %}
 {% set section_label = 'دانشنامهٔ Go' if is_persian else section_title %}
@@ -71,8 +71,8 @@
   {% if is_article %}
     {% set prev = page.previous_page %}
     {% set next = page.next_page %}
-    {% set show_prev = prev and prev.url != section_home and prev.url[:article_prefix | length] == article_prefix %}
-    {% set show_next = next and next.url != section_home and next.url[:article_prefix | length] == article_prefix %}
+    {% set show_prev = prev and prev.url != section_home and (prev.url[:3] == "fa/" if is_persian else prev.url[:3] != "fa/") %}
+    {% set show_next = next and next.url != section_home and (next.url[:3] == "fa/" if is_persian else next.url[:3] != "fa/") %}
     {% if show_prev or show_next %}
       <nav class="kb-pagination" aria-label="{{ 'مرور مطالب' if is_persian else 'Browse topics' }}">
         {% if show_prev %}{{ kb.neighbor(prev, 'مطلب قبلی' if is_persian else 'Previous topic') }}{% endif %}

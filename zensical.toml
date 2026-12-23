@@ -33,19 +33,19 @@ nav = [
     { "English" = [
       "index.md",
       { "Start with Go" = [
-        "en/getting-to-know-go.md",
-        "en/data-structures-and-functions.md",
-        "en/pointers-and-structs.md",
+        "getting-to-know-go.md",
+        "data-structures-and-functions.md",
+        "pointers-and-structs.md",
       ] },
       { "Writing reliable Go" = [
-        "en/concurrency.md",
-        "en/errors.md",
-        "en/testing.md",
+        "concurrency.md",
+        "errors.md",
+        "testing.md",
       ] },
       { "Databases and web" = [
-        "en/databases-and-gorm.md",
-        "en/gin.md",
-        "en/echo.md",
+        "databases-and-gorm.md",
+        "gin.md",
+        "echo.md",
       ] },
     ] },
     { "فارسی" = [
