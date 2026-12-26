@@ -17,7 +17,7 @@
           {{ catalog(item.children) }}
         </li>
       {% elif item.url %}
-        {% set topic = item.url[3:-1] %}
+        {% set topic = item.url[3:-1] if is_persian else item.url[:-1] %}
         {% set percent = config.extra.learning_progress[topic] %}
         <li>
           <a class="kb-row" href="{{ item.url | url }}">
