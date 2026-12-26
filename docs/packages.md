@@ -2,148 +2,383 @@
 title: Packages
 ---
 
-Packages organize Go code into reusable units. In this chapter, you'll build a small package, import it from a program, and manage its dependencies with Go Modules.
+As a Go project grows, packages help divide its code into smaller groups. This chapter introduces package imports, dependencies, and ways to handle import names.
 
 ## What you'll learn
 
-- How packages organize files and how to use the standard library.
-- How modules and `go.mod` define a project and its dependencies.
-- How to create a package and choose which names other packages can use.
-- How to add, update, and remove unused dependencies with `go mod` commands.
-- How to format Go files with `gofmt` and `go fmt`.
+- How packages organize code and how to import standard and third-party packages.
+- How Go Modules store and select dependencies.
+- How to use import aliases and blank imports.
+- How to create a package and use exported names.
+- How to initialize a module and manage requirements with `go mod tidy`.
+- How to inspect and maintain dependencies with other `go mod` commands.
+- How to format Go files with `go fmt` and `gofmt`.
 
-## Packages and imports
+## What is a package?
 
-Every Go source file begins with a `package` declaration. Files in the same directory normally belong to the same package and can use each other's declarations. A package named `main` with a `main` function can be built as an executable. Other packages can be imported by programs and by other packages.
-
-Go's standard library includes packages such as `fmt` for formatted output, `strings` for text operations, and `time` for working with dates and durations. Import a package by its path, then use its name to access exported members.
+A package groups related Go source files in a directory. It helps organize code and lets other packages reuse exported names. Each Go source file begins with a package declaration, including files in the executable's `main` package.
 
 ```go
 package main
+```
 
+## Import packages
+
+An `import` declaration makes another package available in a file. The string in the declaration is the **import path**. You can write separate declarations or group them in parentheses.
+
+```go
+import "fmt"
+import "strings"
+```
+
+The grouped form is common when a file uses several packages.
+
+```go
 import (
 	"fmt"
 	"strings"
+	"time"
 )
-
-func main() {
-	fmt.Println(strings.ToUpper("hello")) // HELLO
-}
 ```
 
-The standard library comes with Go, so these imports need no separate download. An imported package must be used in the file that imports it.
+Use the package name to refer to an exported member, such as `strings.ToUpper`. An imported package must be used in the file unless you import it with the blank identifier.
 
-## Modules and go.mod
+## Standard and third-party packages
 
-A **module** is a collection of packages versioned together. Its root directory contains `go.mod`, which declares the module path and the Go version it requires. A `require` entry records a dependency's minimum required version.
+The standard library comes with Go. Its packages include the following.
 
-Create a directory for the example and initialize a module inside it.
+| Package | Use |
+| --- | --- |
+| `fmt` | Formatted input and output |
+| `os` | Operating system functions |
+| `strings` | Text operations |
 
-```sh
-mkdir hello
-cd hello
-go mod init example.com/hello
+Some standard library paths contain slashes, as in `math/rand` and `net/http`. The package name is usually the last part of the path, such as `http`. The package declaration determines its name.
+
+Third-party packages come from other modules. Their paths often start with the domain where the module is hosted. For example, the `assert` package in Testify can be imported as follows.
+
+```go
+import "github.com/stretchr/testify/assert"
 ```
-
-The generated `go.mod` starts with a `module` line and a `go` line. Use a module path that matches the repository location if you plan to publish it. The import path of a package is the module path followed by its directory relative to the module root.
 
 ## Create a local package
 
-Create the following files inside the module.
+Put related code in a directory of its own. Go normally compiles the source files in a directory as one package. For example, a project with arithmetic operations can use this layout.
 
 ```text
-hello/
+myproject/
 ├── go.mod
 ├── main.go
-└── greeting/
-    └── greeting.go
+└── mathops/
+    └── sum.go
 ```
 
-In `greeting/greeting.go`, define a function that callers can use.
+Declare the package at the start of `mathops/sum.go`. Other files in that directory normally use the same package name.
 
 ```go
-package greeting
+package mathops
 
-func Hello(name string) string {
-	return prefix() + name
+func Add(a, b int) int {
+	return a + b
 }
 
-func prefix() string {
-	return "Hello, "
+func secretCalculation(n int) int {
+	return n * 2
 }
 ```
 
-Names that begin with an uppercase Unicode letter are **exported** when declared at package scope. `Hello` is available to other packages. `prefix` is unexported and can be used by files in the `greeting` package. The same naming rule applies to types, constants, variables, and struct fields that can be exported.
+Use short, descriptive names in lowercase, usually matching the directory name. Avoid underscores and camelCase in package names. For example, use `myutils` instead of `my_utils`.
 
-In `main.go`, import the package using its full path.
+### Exported and unexported names
+
+A package-level name beginning with an uppercase Unicode letter is exported and can be used by other packages. `Add` is exported. The unexported `secretCalculation` is available within `mathops`. The same rule applies to types, variables, constants, and struct fields.
+
+If `go.mod` declares `module myproject`, import the local package from `main.go` using `myproject/mathops`.
 
 ```go
 package main
 
 import (
 	"fmt"
-
-	"example.com/hello/greeting"
+	"myproject/mathops"
 )
 
 func main() {
-	fmt.Println(greeting.Hello("Ada")) // Hello, Ada
+	result := mathops.Add(10, 20)
+	fmt.Println("Result:", result)
+	// mathops.secretCalculation(5) // not exported
 }
 ```
 
-Run `go run .` from the module root. The import path identifies the directory, and the package declaration supplies the name used in `greeting.Hello`. Keep related files together and give packages short, descriptive names.
+Uncommenting the last call causes a compile error because `secretCalculation` is unexported.
 
-## Manage external dependencies
+## Modules and dependencies
 
-An external package belongs to another module. For example, to format byte counts, add `github.com/dustin/go-humanize` from the module root.
+A module contains packages that are versioned and distributed together. Its root contains `go.mod`, which records the module path, the required Go version, and dependency requirements. For a published project, the module path usually matches the repository path.
+
+To initialize the example module, run the following in the project directory.
 
 ```sh
-go get github.com/dustin/go-humanize@v1.0.1
+go mod init myproject
 ```
 
-Replace `main.go` with the following to use the dependency.
+An initial `go.mod` may look like this. The Go version depends on the toolchain used to initialize the module.
+
+```text
+module myproject
+
+go 1.25.3
+```
+
+### go mod tidy
+
+Suppose `main.go` imports a third-party package to generate a UUID.
 
 ```go
 package main
 
 import (
 	"fmt"
-
-	"github.com/dustin/go-humanize"
+	"github.com/pborman/uuid"
 )
 
 func main() {
-	fmt.Println(humanize.Bytes(1000)) // 1.0 kB
+	id := uuid.New()
+	fmt.Println("Generated UUID:", id)
 }
 ```
 
-Go records the required version in `go.mod` and checksums for downloaded module data in `go.sum`. Keep both files in version control.
+Run the following from the module root to align the requirements with the code.
 
-After adding or removing imports, run `go mod tidy` to update dependency requirements and remove entries no longer needed. Use `go get` to select a version or update a dependency.
+```sh
+go mod tidy
+```
 
-| Command | When to use it |
-| --- | --- |
-| `go mod init example.com/hello` | Create a module in the current directory. |
-| `go get github.com/dustin/go-humanize@latest` | Select the latest available version of this dependency. |
-| `go get github.com/dustin/go-humanize@v1.0.1` | Select a specific version. |
-| `go mod tidy` | Align module requirements with the packages used by the module. |
-| `go list -m all` | List the modules in the build list. |
+The command finds packages used by the module, downloads missing dependencies, updates `go.mod`, and removes requirements that are no longer needed. For example, `go.mod` could then contain the following entries.
 
-Review changes to `go.mod` and `go.sum` after updating dependencies. A version update may require changes to the code that uses the dependency.
+```text
+module myproject
+
+go 1.25.3
+
+require github.com/pborman/uuid v1.2.1
+
+require github.com/google/uuid v1.0.0 // indirect
+```
+
+The module containing `pborman/uuid` is a direct dependency because the program imports it. `google/uuid` is indirect because the imported module depends on it. Selected versions may differ with the dependency graph.
+
+`go get` lets you select or change a dependency version explicitly. For example, run the following to add Testify.
+
+```sh
+go get github.com/stretchr/testify
+```
+
+Go stores downloaded modules in a shared cache, normally `$GOPATH/pkg/mod`. Different versions can coexist there. Each project selects versions through its module settings, so a separate virtual environment is unnecessary.
+
+### The go.sum file
+
+Go records checksums for downloaded module files in `go.sum`. It uses them to compare module data with previously recorded values on later downloads. A mismatch causes the Go command to report an error. Keep `go.mod` and `go.sum` in version control.
+
+## Find packages
+
+Search [pkg.go.dev](https://pkg.go.dev/) for a topic such as database or PDF. Package pages provide documentation for exported names and often include usage examples.
+
+## Import aliases
+
+An import can have a local name. This is useful when two packages declare the same name or when a shorter name makes the code clearer.
+
+```go
+package main
+
+import (
+	"fmt"
+	htmltmpl "html/template"
+	texttmpl "text/template"
+)
+
+func main() {
+	fmt.Println(htmltmpl.New("page").Name())
+	fmt.Println(texttmpl.New("message").Name())
+}
+```
+
+Both packages are named `template`. The aliases distinguish them within this file.
+
+## Blank imports
+
+Go reports an error for an unused import. Sometimes a package is imported only for its initialization, such as registering a database driver. Put the blank identifier `_` before the import path in that case.
+
+```go
+import (
+	"database/sql"
+	_ "github.com/lib/pq"
+)
+```
+
+The blank import runs the driver's initialization. Code can then use `database/sql` with the registered driver. The file must still use `database/sql` directly.
+
+## Go module commands
+
+The `go mod` commands help manage a module throughout development. Run them from the module directory.
+
+### Initialize and tidy
+
+`go mod init` creates `go.mod`. Specify the module path explicitly so it matches the intended location of the project.
+
+```sh
+go mod init example.com/myproject
+go mod tidy
+```
+
+`go mod tidy` adds missing requirements, removes ones no longer needed, and updates `go.sum` as needed.
+
+### Download dependencies
+
+`go run` and `go build` can download dependencies when needed. To populate the module cache ahead of a build, run the following command.
+
+```sh
+go mod download
+```
+
+This is useful in Docker builds and CI pipelines, where dependency downloads can be cached before compiling the application.
+
+### Verify the module cache
+
+`go mod verify` checks cached module archives and extracted files against hashes recorded when they were downloaded. It reports changes to cached modules.
+
+```sh
+go mod verify
+```
+
+If the cached modules are unchanged, the command prints the following.
+
+```text
+all modules verified
+```
+
+### Explain a dependency
+
+`go mod why` shows a shortest import path to a package. With `-m`, it accepts a module path and shows a path to a package in that module.
+
+```sh
+go mod why -m golang.org/x/text
+```
+
+An illustrative output could look like this.
+
+```text
+# golang.org/x/text
+myproject
+example.com/lib
+golang.org/x/text/language
+```
+
+Here, the main module imports `example.com/lib`, which imports a package from `golang.org/x/text`.
+
+### View the module graph
+
+`go mod graph` prints module requirements. Each line contains a module and one of its dependency requirements. Versioned modules use the form `path@version`.
+
+```sh
+go mod graph
+```
+
+For example, the output might contain these edges.
+
+```text
+myproject example.com/dependency@v1.2.0
+example.com/dependency@v1.2.0 example.com/sub-dependency@v0.5.0
+```
+
+The text can also be used as input for tools that visualize the graph.
+
+## Vendor and edit modules
+
+### Copy dependencies into the project
+
+`go mod vendor` copies the packages needed to build and test the main module into a `vendor` directory. The directory can be committed to version control when a project needs local copies for offline builds.
+
+```sh
+go mod vendor
+```
+
+Running the command again rebuilds the directory. Keep changes to dependencies outside the generated `vendor` directory.
+
+### Edit go.mod
+
+`go mod edit` changes `go.mod` from the command line. It is useful in scripts. The following commands format the file, change its Go version directive, and replace a module with a local directory, respectively.
+
+```sh
+go mod edit -fmt
+go mod edit -go=1.25
+go mod edit -replace example.com/original=./my-fork
+```
+
+The replacement directory must contain a module. Changing the Go directive records the required version in `go.mod`.
 
 ## Format Go code
 
-Go provides a standard formatting style. By default, `gofmt` prints formatted code. Use `-w` to write the result back to a file or directory.
+Go provides a standard format for source code. The `gofmt` tool applies it to spacing, indentation, and other layout details.
 
-```sh
-gofmt -w main.go greeting/greeting.go
-go fmt ./...
+### Format with go fmt
+
+Suppose `main.go` has uneven spacing and indentation.
+
+```go
+package main
+import(
+"fmt"
+)
+func main() {
+    var word string
+       word="Hello, Go!"
+fmt.Println("Message:",word)
+}
 ```
 
-`go fmt` runs `gofmt` on the packages selected by its arguments. The pattern `./...` selects packages in the current directory and its subdirectories. Formatting makes indentation and layout consistent across the project.
+Run the following command to format the file in place.
 
-## Further reading
+```sh
+go fmt main.go
+```
 
-- [Go modules reference](https://go.dev/ref/mod)
-- [Managing dependencies](https://go.dev/doc/modules/managing-dependencies)
-- [Go standard library](https://pkg.go.dev/std)
+The file then looks like this.
+
+```go
+package main
+
+import (
+	"fmt"
+)
+
+func main() {
+	var word string
+	word = "Hello, Go!"
+	fmt.Println("Message:", word)
+}
+```
+
+To format packages in the current directory and its subdirectories, use `go fmt ./...`.
+
+### Use gofmt directly
+
+`gofmt` prints formatted code to standard output by default. The options below let you write the result or inspect the changes.
+
+| Command | Result |
+| --- | --- |
+| `gofmt main.go` | Print formatted code without changing the file. |
+| `gofmt -w main.go` | Write the formatted code back to the file. |
+| `gofmt -d main.go` | Print a diff showing the proposed changes. |
+
+To save a formatted copy without changing the original, redirect the output to another file.
+
+```sh
+gofmt main.go > formatted_main.go.txt
+```
+
+The `.txt` extension keeps the copy out of the package's Go source files.
+
+### Format in the editor
+
+[`gopls`](https://go.dev/gopls/) is the Go team's language server. Editors that support the Language Server Protocol can use it for completion, navigation to definitions, diagnostics, and formatting. VS Code with the Go extension can use `gopls` to format on save. GoLand also provides formatting through its own editor tools.
