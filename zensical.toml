@@ -36,6 +36,7 @@ nav = [
         "getting-to-know-go.md",
         "data-structures-and-functions.md",
         "pointers-and-structs.md",
+        "packages.md",
       ] },
       { "Writing reliable Go" = [
         "concurrency.md",
@@ -54,6 +55,7 @@ nav = [
         "fa/getting-to-know-go.md",
         "fa/data-structures-and-functions.md",
         "fa/pointers-and-structs.md",
+        "fa/packages.md",
       ] },
       { "نوشتن کد قابل اعتماد" = [
         "fa/concurrency.md",
@@ -82,6 +84,7 @@ introduction = "todo"
 getting-to-know-go = "done"
 data-structures-and-functions = "done"
 pointers-and-structs = "done"
+packages = "todo"
 concurrency = "done"
 errors = "done"
 testing = "done"
